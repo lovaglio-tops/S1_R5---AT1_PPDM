@@ -11,7 +11,8 @@ import {
   View,
   TouchableOpacity,
   FlatList,
-  Alert
+  Alert,
+  Image
 } from 'react-native';
 
 // Hooks de navegação
@@ -137,6 +138,19 @@ export default function ProdutoScreen() {
 
           <View style={styles.card}>
 
+            {/* Exibe a imagem do produto */}
+            {item.caminhoImagem && (
+
+              <Image
+                source={{
+                  uri:
+                    `${api}/uploads/imagens/${item.caminhoImagem}`
+                }}
+                style={styles.imageProduto}
+              />
+
+            )}
+
             {/* Exibe o ID do produto */}
             <Text>
               ID: {item.Id || item.id}
@@ -252,6 +266,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#79b5fb',
     padding: 10,
     borderRadius: 5
+  },
+
+  // Imagem do produto
+  imageProduto: {
+    width: 100,
+    height: 100,
+    borderRadius: 10,
+    marginBottom: 10,
+    alignSelf: 'center'
   }
 
 });

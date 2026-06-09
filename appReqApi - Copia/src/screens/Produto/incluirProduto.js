@@ -7,6 +7,9 @@ import { useNavigation } from '@react-navigation/native';
 // Hooks de estado e ciclo de vida
 import { useState, useEffect } from 'react';
 
+// import do imagePicker
+import * as ImagePicker from 'expo-image-picker';
+
 // Componentes de interface do React Native
 import {
   StyleSheet,
@@ -14,7 +17,8 @@ import {
   View,
   TextInput,
   TouchableOpacity,
-  Alert
+  Alert,
+  Image
 } from 'react-native';
 
 // Componente de seleção (dropdown)
@@ -34,11 +38,14 @@ export default function ProdutoScreenIncluir() {
   const [valorProduto, setValorProduto] = useState('');
   const [categorias, setCategorias] = useState([]);
   const [categoriaId, setCategoriaId] = useState(null);
+  const [imagem, setImagem] = useState(null);
 
   // Executa quando a tela é carregada
   useEffect(() => {
 
     carregarCategorias();
+
+    selecionarImagem();
 
   }, []);
 
@@ -60,6 +67,26 @@ export default function ProdutoScreenIncluir() {
         'Erro',
         error.response?.data?.message || error.message
       );
+
+    }
+
+  }
+
+  // Função responsável por selecionar uma imagem da galeria
+  async function selecionarImagem() {
+
+    // Abre a galeria de imagens do dispositivo
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 1,
+      allowsEditing: true
+    });
+
+    // Verifica se o usuário selecionou uma imagem
+    if (!result.canceled) {
+
+      // Armazena a imagem selecionada no estado
+      setImagem(result.assets[0]);
 
     }
 
@@ -97,12 +124,50 @@ export default function ProdutoScreenIncluir() {
 
     try {
 
+      // Cria um objeto FormData para envio multipart
+      const formData = new FormData();
+
+      // Adiciona os dados do produto
+      formData.append(
+        'nome',
+        nomeProduto
+      );
+
+      formData.append(
+        'valor',
+        valorProduto
+      );
+
+      formData.append(
+        'idCategoria',
+        categoriaId
+      );
+
+      // Adiciona a imagem caso exista
+      if (imagem) {
+
+        formData.append(
+          'imagem',
+          {
+            uri: imagem.uri,
+            name: 'produto.jpg',
+            type: 'image/jpeg'
+          }
+        );
+
+      }
+
       // Envia os dados para a API
-      await api.post('/produtos', {
-        nome: nomeProduto,
-        valor: Number(valorProduto),
-        idCategoria: categoriaId
-      });
+      await api.post(
+        '/produtos',
+        formData,
+        {
+          headers: {
+            'Content-Type':
+              'multipart/form-data'
+          }
+        }
+      );
 
       // Exibe mensagem de sucesso
       Alert.alert(
@@ -180,6 +245,26 @@ export default function ProdutoScreenIncluir() {
           ))}
 
         </Picker>
+        {/* Botão para selecionar imagem */}
+        <TouchableOpacity
+          style={styles.imageButton}
+          onPress={selecionarImagem}
+        >
+          <Text>
+            Selecionar Imagem
+          </Text>
+        </TouchableOpacity>
+        {/* Exibe a imagem selecionada */}
+        {imagem && (
+
+          <Image
+            source={{
+              uri: imagem.uri
+            }}
+            style={styles.preview}
+          />
+
+        )}
       </View>
 
       {/* Botão para salvar o produto */}
@@ -234,6 +319,24 @@ const styles = StyleSheet.create({
     padding: 15,
     alignItems: 'center',
     borderRadius: 10
+  },
+
+  // Botão para selecionar imagem
+  imageButton: {
+    backgroundColor: '#ddd',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 15
+  },
+
+  // Pré-visualização da imagem
+  preview: {
+    width: 150,
+    height: 150,
+    borderRadius: 10,
+    alignSelf: 'center',
+    marginBottom: 15
   }
 
 });

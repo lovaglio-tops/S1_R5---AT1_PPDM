@@ -14,7 +14,8 @@ import {
   View,
   TextInput,
   TouchableOpacity,
-  Alert
+  Alert,
+  Image
 } from 'react-native';
 
 // Configuração da API
